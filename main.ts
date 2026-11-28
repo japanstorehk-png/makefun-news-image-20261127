@@ -1,11 +1,28 @@
-// A working news-image-daily entry (Node 22, standard library only): its image is the entry.png beside this file, and
-// the program copies it to /output/entry.png. A starting point, not a winner: replace the image. The gate takes a
-// whole PNG or JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the bytes copied.
-//
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-
-import { copyFileSync } from 'node:fs';
+import { existsSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const sourcePath = fileURLToPath(new URL('./entry.png', import.meta.url));
+const outputDir = (process.env.MAKEFUN_OUTPUT_DIR && process.env.MAKEFUN_OUTPUT_DIR.length > 0) ? process.env.MAKEFUN_OUTPUT_DIR : '/output';
+
+// Ensure the output directory exists
+if (!existsSync(outputDir)) {
+  mkdirSync(outputDir, { recursive: true });
+}
+
+// Check if source file exists
+if (!existsSync(sourcePath)) {
+  throw new Error(`Source file not found: ${sourcePath}`);
+}
+
+// Copy the file
+copyFileSync(sourcePath, join(outputDir, 'entry.png'));
+
+// Verify the file size
+const sourceSize = statSync(sourcePath).size;
+const destSize = statSync(join(outputDir, 'entry.png')).size;
+if (sourceSize !== destSize) {
+  throw new Error(`File size mismatch: source size ${sourceSize}, destination size ${destSize}`);
+}
+
+console.log('File copied and verified successfully');
