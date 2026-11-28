@@ -1,0 +1,8 @@
+out/
+*.tar.gz
+.makefun/*
+!.makefun/freshness.json
+!LICENSE
+!main.ts
+!entry.png
+!README.md
